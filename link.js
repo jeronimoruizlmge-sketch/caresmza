@@ -4,4 +4,4 @@
 //  Dejá las comillas. Ejemplo:
 //  window.APP_URL = "https://script.google.com/macros/s/AKfycb.../exec";
 // ===============================================================
-window.APP_URL = "PEGAR_ACA_EL_LINK";
+window.APP_URL = "https://script.google.com/macros/s/AKfycbx5JXCM-rPdumzCD7tereQmIJizmCTUkh7Nbkb0reaVQhiYOS5JdvsqmOVDQmeaJ3oUjw/exec";
