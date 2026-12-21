@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ca Res Mza</title>
+<meta name="theme-color" content="#3f4a1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ca Res Mza">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="link.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#3f4a1f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #marco{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;background:#f5f3ec}
+  #carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#3f4a1f;color:#f3f1e4;transition:opacity .35s;z-index:2}
+  #carga img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  #carga b{font-size:22px;letter-spacing:.5px}
+  .rueda{width:28px;height:28px;border:3px solid rgba(243,241,228,.25);border-top-color:#f6b40e;border-radius:50%;animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  #aviso{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#fff;color:#222;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:3;font-size:15px;line-height:1.4}
+  #aviso[hidden]{display:none}
+  #aviso p{margin:0 0 10px}
+  #aviso .bt{display:flex;gap:8px;flex-wrap:wrap}
+  #aviso button{flex:1;min-width:120px;border:0;border-radius:10px;padding:11px 12px;font-size:15px;font-weight:600;background:#3f4a1f;color:#fff}
+  #aviso button.sec{background:#e9e6d8;color:#3f4a1f}
+  #aviso .x{position:absolute;top:6px;right:10px;background:none;border:0;font-size:22px;color:#888;min-width:0;flex:none;padding:4px}
+</style>
+</head>
+<body>
+<iframe id="marco" title="Ca Res Mza" allow="clipboard-write; fullscreen"></iframe>
+
+<div id="carga"><img src="icono-192.png" alt=""><b>Ca Res Mza</b><div class="rueda"></div></div>
+
+<div id="aviso" hidden>
+  <button class="x" id="cerrar" aria-label="Cerrar">×</button>
+  <p id="aviso_txt">La app está tardando en abrir. Si ves una pantalla en blanco o un error de Google, probá abrirla en el navegador (por ejemplo, para iniciar sesión en tu cuenta de Google) y después volvé acá y tocá <b>Reintentar</b>.</p>
+  <div class="bt">
+    <button id="reintentar">Reintentar</button>
+    <button class="sec" id="navegador">Abrir en el navegador</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var URL_APP = (window.APP_URL || "").trim();
+  var marco = document.getElementById("marco"), carga = document.getElementById("carga"),
+      aviso = document.getElementById("aviso"), txt = document.getElementById("aviso_txt");
+  var lista = false, reloj = null;
+
+  function sacarCarga(){ carga.style.opacity = 0; setTimeout(function(){ carga.style.display = "none"; }, 400); }
+  function mostrarAviso(){ if (!lista) aviso.hidden = false; }
+
+  if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(URL_APP)) {
+    txt.innerHTML = "Falta configurar el link de la app. Abrí el archivo <b>link.js</b> y pegá la URL de la aplicación web de Apps Script (la que termina en <b>/exec</b>).";
+    document.getElementById("reintentar").style.display = "none";
+    document.getElementById("navegador").style.display = "none";
+    sacarCarga(); aviso.hidden = false; return;
+  }
+
+  function abrir(){
+    lista = false; aviso.hidden = true;
+    marco.src = URL_APP;
+    clearTimeout(reloj);
+    reloj = setTimeout(function(){ sacarCarga(); mostrarAviso(); }, 15000);
+  }
+
+  // La app de Apps Script avisa con un mensaje cuando terminó de abrir.
+  window.addEventListener("message", function(e){
+    if (e.data && e.data.caresmza === "lista") { lista = true; clearTimeout(reloj); aviso.hidden = true; sacarCarga(); }
+  });
+  // Por si la app todavía no manda el aviso: al cargar el marco, saco la pantalla de inicio igual.
+  marco.addEventListener("load", function(){ setTimeout(sacarCarga, 1500); });
+
+  document.getElementById("reintentar").onclick = function(){ carga.style.display = "flex"; carga.style.opacity = 1; abrir(); };
+  document.getElementById("navegador").onclick = function(){ window.open(URL_APP, "_blank"); };
+  document.getElementById("cerrar").onclick = function(){ aviso.hidden = true; };
+
+  abrir();
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
